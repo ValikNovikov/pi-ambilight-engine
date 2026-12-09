@@ -3,7 +3,7 @@
 set -Eeuo pipefail
 umask 077
 
-VERSION="1.0.0-alpha.2"
+VERSION="1.0.0-alpha.3"
 
 usage() {
     echo "Pi Ambilight Engine - Restore Utility"
@@ -212,6 +212,59 @@ with tarfile.open(archive, "r:gz") as tar:
         for name in sorted(missing):
             print(f"[ERROR] Missing required file: {name}")
         sys.exit(1)
+
+    print()
+    print("===== ARCHIVE METADATA VALIDATION =====")
+
+    target_user = Path("/" + home).name
+
+    private_files = {
+        f"{home}/.config/ambilight-dashboard/restart-token",
+        f"{home}/mediamtx/auto.crt",
+        f"{home}/mediamtx/auto.key",
+        "etc/default/tv-yeelight-sync",
+        "etc/default/ambilight-dashboard",
+    }
+
+    for member, name in validated:
+        mode_bits = member.mode & 0o7777
+
+        if name.startswith("etc/"):
+            owner = "root"
+            group = "root"
+
+            if member.uid != 0 or member.gid != 0:
+                fail(f"Invalid system ownership: {name}")
+        else:
+            owner = target_user
+            group = target_user
+
+        if member.uname != owner or member.gname != group:
+            fail(f"Unexpected archive owner or group: {name}")
+
+        if member.isdir():
+            expected_mode = 0o755
+        elif name in private_files:
+            expected_mode = 0o600
+        elif name == f"{home}/mediamtx/mediamtx":
+            expected_mode = 0o755
+        elif name == "etc/sudoers.d/90-ambilight-dashboard-restarts":
+            expected_mode = 0o440
+        else:
+            expected_mode = 0o644
+
+        if mode_bits != expected_mode:
+            fail(
+                f"Unexpected permissions: {name}: "
+                f"{mode_bits:04o}, expected {expected_mode:04o}"
+            )
+
+        print(
+            f"[ OK ] {mode_bits:04o} "
+            f"{owner}:{group} /{name}"
+        )
+
+    print("[ OK ] Archive metadata validated")
 
     print("[ OK ] Required files present")
     print("[ OK ] Archive paths validated")
