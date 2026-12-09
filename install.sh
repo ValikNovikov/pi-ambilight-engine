@@ -3,7 +3,7 @@
 set -Eeuo pipefail
 umask 077
 
-VERSION="1.1.0-alpha.2"
+VERSION="1.1.0-alpha.3"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 MODE="install"
@@ -199,6 +199,49 @@ PACKAGES=(
 )
 
 log "Required packages: ${PACKAGES[*]}"
+
+CONFLICTS=()
+
+for path in     "$ENGINE"     "$DASHBOARD"     "$CAMERA"     "$ENGINE_ENV"     "$DASHBOARD_ENV"     "$SECRET_FILE"
+do
+    if [[ -e "$path" || -L "$path" ]]; then
+        CONFLICTS+=("$path")
+    fi
+done
+
+for service in     mediamtx.service     tv-yeelight-sync.service     ambilight-dashboard.service
+do
+    for directory in         /etc/systemd/system         /usr/lib/systemd/system         /lib/systemd/system         /run/systemd/system
+    do
+        path="$directory/$service"
+
+        if [[ -e "$path" || -L "$path" ]]; then
+            CONFLICTS+=("$path")
+        fi
+    done
+
+    state="$(systemctl show "$service"         -p LoadState --value 2>/dev/null || true)"
+
+    if [[ -n "$state" && "$state" != "not-found" ]]; then
+        CONFLICTS+=("systemd: $service ($state)")
+    fi
+done
+
+if (( ${#CONFLICTS[@]} > 0 )); then
+    warn "Existing installation or conflicting files detected"
+
+    for conflict in "${CONFLICTS[@]}"; do
+        warn "$conflict"
+    done
+
+    if [[ "$MODE" == "install" ]]; then
+        die "Fresh installation blocked. Existing system preserved."
+    else
+        warn "Actual installation would be blocked."
+    fi
+else
+    ok "No installation conflicts detected"
+fi
 
 if [[ "$MODE" == "check" ]]; then
     for package in "${PACKAGES[@]}"; do
