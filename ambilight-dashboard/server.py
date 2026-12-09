@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only Ambilight LAN dashboard. No contact with Hue, Yeelight or camera."""
+"""Ambilight LAN monitoring and authenticated settings. No direct device connections."""
 import json
 import hmac
 import hashlib
@@ -17,6 +17,8 @@ import time
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+import ambilight_settings
+_SETTINGS_LOCK = threading.Lock()
 
 HOST = os.environ.get('DASHBOARD_HOST', '127.0.0.1')
 PORT = int(os.environ.get('DASHBOARD_PORT', '8080'))
@@ -321,7 +323,7 @@ def collect():
                                                      r'Total:\s*([\d.]+)/s')},
         'system': {'temperature_c': temperature(), 'load_1m': load, 'memory_used_percent': mem},
         'telemetry_available': bool(recent(health, 100)),
-        'read_only': True
+        'read_only': False
     }
 
 
@@ -353,6 +355,19 @@ class Handler(BaseHTTPRequestHandler):
                 minutes = 5
             data = json.dumps(get_history(minutes)).encode('utf-8')
             content_type = 'application/json; charset=utf-8'
+        elif route.path == '/api/maintenance/settings':
+            if not session_valid(self.headers):
+                self.reply_json(403, {'ok': False, 'error': 'Login required'})
+                return
+            try:
+                with _SETTINGS_LOCK:
+                    document = ambilight_settings.load()
+                self.reply_json(200, {'ok': True, 'document': document,
+                                     'schema': ambilight_settings.SCHEMA,
+                                     'defaults': ambilight_settings.DEFAULTS})
+            except (OSError, ValueError, TypeError):
+                self.reply_json(409, {'ok': False, 'error': 'Settings file invalid or unavailable; inspect locally'})
+            return
         elif route.path == '/api/maintenance/session':
             data = json.dumps({'authenticated': session_valid(self.headers),
                                'configured': restart_secret() is not None}).encode('utf-8')
@@ -396,7 +411,7 @@ class Handler(BaseHTTPRequestHandler):
         global _LAST_RESTART
         route = urlsplit(self.path)
         if route.path not in ('/api/maintenance/restart', '/api/maintenance/login',
-                              '/api/maintenance/logout'):
+                              '/api/maintenance/logout', '/api/maintenance/settings'):
             self.reply_json(404, {'ok': False, 'error': 'Unknown action'})
             return
         # All state-changing requests require same origin + non-simple header.
@@ -412,7 +427,7 @@ class Handler(BaseHTTPRequestHandler):
             self.reply_json(415, {'ok': False, 'error': 'JSON required'})
             return
         length = self.headers.get('Content-Length', '')
-        if not length.isdecimal() or not (1 <= int(length) <= 256):
+        if not length.isdecimal() or not (1 <= int(length) <= (16384 if route.path == '/api/maintenance/settings' else 256)):
             self.reply_json(400, {'ok': False, 'error': 'Invalid content length'})
             return
         try:
@@ -447,6 +462,16 @@ class Handler(BaseHTTPRequestHandler):
         if not session_valid(self.headers):
             self.reply_json(403, {'ok': False, 'error': 'Login required'})
             return
+        if route.path == '/api/maintenance/settings':
+            try:
+                with _SETTINGS_LOCK:
+                    document = ambilight_settings.save(request.get('action'), request.get('revision'), request.get('values'))
+                self.reply_json(200, {'ok': True, 'document': document})
+            except ValueError as exc:
+                self.reply_json(400, {'ok': False, 'error': str(exc)})
+            except (OSError, TypeError):
+                self.reply_json(409, {'ok': False, 'error': 'Settings unavailable; inspect locally'})
+            return
         target = request.get('service')
         if target not in RESTART_COMMANDS:
             self.reply_json(400, {'ok': False, 'error': 'Service not allowed'})
@@ -480,5 +505,5 @@ class Handler(BaseHTTPRequestHandler):
 if __name__ == '__main__':
     threading.Thread(target=history_sampler, name='dashboard-history', daemon=True).start()
     server = ThreadingHTTPServer((HOST, PORT), Handler)
-    print(f'Ambilight read-only dashboard v0.5.1 session at http://{HOST}:{PORT}', flush=True)
+    print(f'Ambilight dashboard v1.2.0 session at http://{HOST}:{PORT}', flush=True)
     server.serve_forever()

@@ -217,6 +217,32 @@ LOG_COLOR_CHANGES = False
 LOG_BRIGHTNESS_CHANGES = False
 
 
+# Persistent Dashboard settings. Only explicitly allowlisted constants are loaded.
+# The engine and dashboard run under the same application user.
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent / 'ambilight-dashboard'))
+import ambilight_settings
+
+try:
+    _settings_document = ambilight_settings.load()
+except (OSError, ValueError, TypeError) as exc:
+    print('Dashboard settings invalid; using built-in defaults.', flush=True)
+    _settings_document = {'revision': None, 'current': ambilight_settings.DEFAULTS}
+_settings = _settings_document['current']
+for _key in ambilight_settings.SCHEMA:
+    if _key in globals() and _key.isupper():
+        globals()[_key] = _settings[_key]
+CROP = (slice(_settings['CROP_Y'], _settings['CROP_Y'] + _settings['CROP_HEIGHT']),
+        slice(_settings['CROP_X'], _settings['CROP_X'] + _settings['CROP_WIDTH']))
+PROCESS_FPS = _settings['PROCESS_FPS']
+FRAME_INTERVAL = 1.0 / PROCESS_FPS
+for _mode, _profile in HUE_COLOR_PROFILES.items():
+    for _key in tuple(_profile):
+        if _mode + '.' + _key in _settings:
+            _profile[_key] = _settings[_mode + '.' + _key]
+print('Dashboard settings revision:', _settings_document['revision'], flush=True)
+
 # =========================
 # VALIDATION
 # =========================
@@ -1696,6 +1722,11 @@ def main():
             now = time.monotonic()
 
             # Process each new unique camera frame immediately.
+
+            # Default 30 FPS retains the original unthrottled latest-frame path.
+            if PROCESS_FPS < 30 and now - last_frame_process < FRAME_INTERVAL:
+                time.sleep(0.005)
+                continue
 
             frame, frame_age, frame_time = camera.get_frame(
                 last_frame_time

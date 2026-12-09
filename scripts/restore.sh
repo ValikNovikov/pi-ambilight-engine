@@ -3,7 +3,7 @@
 set -Eeuo pipefail
 umask 077
 
-VERSION="1.0.0-alpha.3"
+VERSION="1.2.0"
 
 usage() {
     echo "Pi Ambilight Engine - Restore Utility"
@@ -128,6 +128,8 @@ required = {
 
 optional = {
     f"{home}/ambilight-dashboard/README.txt",
+    f"{home}/ambilight-dashboard/ambilight_settings.py",
+    f"{home}/.config/ambilight-dashboard/settings.json",
     f"{home}/mediamtx/LICENSE",
     f"{home}/mediamtx/auto.crt",
     f"{home}/mediamtx/auto.key",
@@ -220,6 +222,7 @@ with tarfile.open(archive, "r:gz") as tar:
 
     private_files = {
         f"{home}/.config/ambilight-dashboard/restart-token",
+        f"{home}/.config/ambilight-dashboard/settings.json",
         f"{home}/mediamtx/auto.crt",
         f"{home}/mediamtx/auto.key",
         "etc/default/tv-yeelight-sync",

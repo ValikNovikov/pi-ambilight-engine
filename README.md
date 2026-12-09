@@ -13,7 +13,7 @@
 ![OpenCV](https://img.shields.io/badge/OpenCV-Computer_Vision-5C3EE8?logo=opencv&logoColor=white)
 ![FFmpeg](https://img.shields.io/badge/FFmpeg-Hardware_Acceleration-007808?logo=ffmpeg&logoColor=white)
 ![Performance](https://img.shields.io/badge/Performance-30_FPS-2EA043)
-![Version](https://img.shields.io/badge/Version-1.1.0-blue)
+![Version](https://img.shields.io/badge/Version-1.2.0-blue)
 ![Platform](https://img.shields.io/badge/Platform-Linux-FCC624?logo=linux&logoColor=black)
 
 **Hardware accelerated. Adaptive. Local-first.**
@@ -186,6 +186,11 @@ Features include:
 - Service status monitoring
 - Authenticated service restart controls
 - Responsive browser interface
+- Authenticated browser-based configuration
+- Color, brightness and smoothing controls
+- Camera processing FPS and crop controls
+- Cinema, Gaming and Music profile configuration
+- Persistent settings, reset and configuration rollback
 
 ## Technology Stack
 
@@ -225,6 +230,7 @@ pi-ambilight-engine/
 ├── install.sh
 ├── ambilight-dashboard/
 │   ├── server.py
+│   ├── ambilight_settings.py
 │   ├── index.html
 │   └── README.txt
 ├── config/
@@ -250,6 +256,7 @@ pi-ambilight-engine/
 
 ## Technical Documentation
 
+- [Dashboard settings guide](DASHBOARD-SETTINGS.md)
 - [Engine algorithms and technical design](docs/ENGINE.md)
 - [Installation and configuration](docs/INSTALLATION.md)
 - [Backup and recovery guide](docs/BACKUP-RESTORE.md)
@@ -272,7 +279,7 @@ TLS connection. Use it only within a trusted network.
 
 ## Project Status
 
-Version 1.1.0 documents the completed personal hardware
+Version 1.2.0 documents the completed personal hardware
 installation and adds installation and recovery utilities.
 
 The lighting engine and dashboard have been tested on

@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.2.0
+
+Dashboard Control release.
+
+### Added
+
+- Authenticated web-based settings.
+- Color, brightness and smoothing configuration.
+- Cinema, Gaming and Music profile controls.
+- Camera processing FPS and crop configuration.
+- Persistent settings with validation and revision tracking.
+- Reset to defaults and configuration rollback.
+- Settings API regression tests.
+- Backup and installer support for dashboard settings.
+
+### Notes
+
+Settings are applied through an engine restart.
+Camera processing FPS does not change sensor FPS.
+The original video processing algorithms remain unchanged.
+
+Automated clean installation remains experimental.
+Full system recovery requires manual steps.
+
 ## 1.1.0
 
 Documentation and maintenance release.

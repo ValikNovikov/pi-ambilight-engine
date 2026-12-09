@@ -74,6 +74,8 @@ REQUIRED=(
 
 OPTIONAL=(
     "$HOME_REL/ambilight-dashboard/README.txt"
+    "$HOME_REL/ambilight-dashboard/ambilight_settings.py"
+    "$HOME_REL/.config/ambilight-dashboard/settings.json"
     "$HOME_REL/mediamtx/LICENSE"
     "$HOME_REL/mediamtx/auto.crt"
     "$HOME_REL/mediamtx/auto.key"

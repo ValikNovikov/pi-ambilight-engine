@@ -163,3 +163,23 @@ configuration. It is not a complete Raspberry Pi OS,
 SD-card or smart-home system backup.
 
 Other applications and services require their own backups.
+
+
+## Dashboard settings (v1.2.0)
+
+The backup utility additionally includes the dashboard
+settings module and saved configuration when present:
+
+- ~/ambilight-dashboard/ambilight_settings.py
+- ~/.config/ambilight-dashboard/settings.json
+
+The settings module must be installed alongside server.py.
+
+The settings JSON must remain private, with mode 0600.
+It contains both current and previous settings revisions.
+
+Older archives without these files remain supported.
+The settings JSON is created when settings are first saved.
+
+Restore the settings module with mode 0644 and the
+settings JSON with mode 0600, owned by the application user.

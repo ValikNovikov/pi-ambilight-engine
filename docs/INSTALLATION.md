@@ -180,3 +180,14 @@ The Hue connection currently uses unverified local TLS.
 
 See BACKUP-RESTORE.md before replacing or reinstalling
 an existing working installation.
+
+
+## Dashboard configuration (v1.2.0)
+
+Open the dashboard and authenticate in the maintenance
+section to access Settings.
+
+Configuration is saved locally and applied by restarting
+the Ambilight Engine.
+
+See [Dashboard Settings](../DASHBOARD-SETTINGS.md).

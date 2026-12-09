@@ -97,6 +97,7 @@ log "Checking repository..."
 REQUIRED_FILES=(
     "tv-yeelight-sync.py"
     "ambilight-dashboard/server.py"
+    "ambilight-dashboard/ambilight_settings.py"
     "ambilight-dashboard/index.html"
     "config/.env.example"
     "config/mediamtx.example.yml"
@@ -350,7 +351,7 @@ install_missing \
     "$ENGINE" \
     "$TARGET_USER" "$TARGET_GROUP" 0644
 
-for file in server.py index.html README.txt; do
+for file in server.py index.html README.txt ambilight_settings.py; do
     if [[ -f "$ROOT/ambilight-dashboard/$file" ]]; then
         install_missing \
             "$ROOT/ambilight-dashboard/$file" \
