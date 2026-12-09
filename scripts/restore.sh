@@ -3,7 +3,7 @@
 set -Eeuo pipefail
 umask 077
 
-VERSION="1.0.0-alpha.1"
+VERSION="1.0.0-alpha.2"
 
 usage() {
     echo "Pi Ambilight Engine - Restore Utility"
@@ -101,7 +101,7 @@ gpg --pinentry-mode loopback \
 echo "[ OK ] Decryption completed"
 
 if [[ "$MODE" == "--stage" ]]; then
-    STAGE_DIR="$(mktemp -d "$HOME/ambilight-restore-test-XXXXXX")"
+    STAGE_DIR="$(mktemp -d /dev/shm/ambilight-restore-test-XXXXXX)"
 fi
 
 python3 - "$PLAIN" "$MODE" "$STAGE_DIR" "$HOME" <<'PY'
