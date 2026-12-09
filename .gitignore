@@ -28,3 +28,9 @@ ambilight-color.json
 
 .idea/
 .vscode/
+
+# Encrypted private backups
+*.gpg
+*.tar.gz.gpg
+Backups/
+.backup-*/
