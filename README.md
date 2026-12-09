@@ -13,7 +13,7 @@
 ![OpenCV](https://img.shields.io/badge/OpenCV-Computer_Vision-5C3EE8?logo=opencv&logoColor=white)
 ![FFmpeg](https://img.shields.io/badge/FFmpeg-Hardware_Acceleration-007808?logo=ffmpeg&logoColor=white)
 ![Performance](https://img.shields.io/badge/Performance-30_FPS-2EA043)
-![Version](https://img.shields.io/badge/Version-1.0.0-blue)
+![Version](https://img.shields.io/badge/Version-1.1.0-blue)
 ![Platform](https://img.shields.io/badge/Platform-Linux-FCC624?logo=linux&logoColor=black)
 
 **Hardware accelerated. Adaptive. Local-first.**
@@ -219,29 +219,43 @@ extension for the lower part of a television.
 
 ## Project Structure
 
-```
+```text
 pi-ambilight-engine/
 ├── tv-yeelight-sync.py
+├── install.sh
 ├── ambilight-dashboard/
 │   ├── server.py
 │   ├── index.html
 │   └── README.txt
 ├── config/
-│   └── .env.example
+│   ├── .env.example
+│   └── mediamtx.example.yml
+├── scripts/
+│   ├── download-mediamtx.sh
+│   ├── backup.sh
+│   ├── restore.sh
+│   └── restore-preflight.sh
 ├── systemd/
 │   ├── tv-yeelight-sync.service
 │   ├── ambilight-dashboard.service
 │   └── mediamtx.service
 ├── docs/
-│   └── ENGINE.md
+│   ├── ENGINE.md
+│   ├── INSTALLATION.md
+│   ├── BACKUP-RESTORE.md
+│   └── images/
+├── CHANGELOG.md
 └── README.md
 ```
 
 ## Technical Documentation
 
 - [Engine algorithms and technical design](docs/ENGINE.md)
+- [Installation and configuration](docs/INSTALLATION.md)
+- [Backup and recovery guide](docs/BACKUP-RESTORE.md)
 - [Dashboard documentation](ambilight-dashboard/README.txt)
 - [Configuration example](config/.env.example)
+- [Release history](CHANGELOG.md)
 
 ## Security and Privacy
 
@@ -258,23 +272,49 @@ TLS connection. Use it only within a trusted network.
 
 ## Project Status
 
-Version 1.0.0 represents the initial project baseline.
+Version 1.1.0 documents the completed personal hardware
+installation and adds installation and recovery utilities.
 
-The lighting engine has been tested on physical hardware.
-The portable repository configuration and installation
-process require additional validation.
+The lighting engine and dashboard have been tested on
+physical Raspberry Pi 4 hardware.
 
-Full screen-to-light latency measurements are planned.
+### Verified functionality
 
-## Roadmap
+- Real-time camera processing at approximately 30 FPS.
+- Hardware-accelerated H.264 decoding.
+- Hue Sync Box and Yeelight synchronization.
+- Adaptive color and brightness processing.
+- Local monitoring dashboard.
+- Installer compatibility and dry-run checks.
+- Existing-installation conflict detection.
+- Checksum-verified MediaMTX downloads.
+- AES-256 encrypted backups.
+- Backup integrity and archive metadata validation.
+- Isolated recovery using a temporary RAM filesystem.
+- Byte-for-byte recovery verification of all 16 backed-up files.
 
-- [ ] Dashboard screenshots
-- [ ] Automated installation
-- [ ] Portable device configuration
-- [ ] Automated engine tests
-- [ ] End-to-end latency benchmarks
-- [ ] Extended connection recovery testing
-- [ ] Additional lighting zones
+### Limitations
+
+The automated installer remains experimental.
+A complete installation onto a clean operating system
+has not yet been independently verified.
+
+The restore utility validates and extracts backups into
+an isolated directory. It does not automatically replace
+live system files or activate services.
+
+Full screen-to-light latency has not been measured.
+
+## Project Scope
+
+This is a completed personal engineering project,
+documented for reproducibility, learning and future
+maintenance of the original installation.
+
+Additional lighting zones, broader hardware support
+and fully automated disaster recovery are outside the
+scope of this release.
+
 
 ---
 
