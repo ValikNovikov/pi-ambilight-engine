@@ -1,0 +1,20 @@
+[Unit]
+Description=TV to Yeelight Ambilight Sync
+Wants=network-online.target
+After=network-online.target mediamtx.service
+Requires=mediamtx.service
+
+[Service]
+Type=simple
+User=pi
+WorkingDirectory=/home/pi
+EnvironmentFile=/etc/default/tv-yeelight-sync
+ExecStart=/usr/bin/python3 -u /home/pi/tv-yeelight-sync.py
+
+Restart=on-failure
+RestartSec=5
+KillSignal=SIGINT
+TimeoutStopSec=15
+
+[Install]
+WantedBy=multi-user.target

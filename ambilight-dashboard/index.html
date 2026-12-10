@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b101b"><title>Ambilight Control · v0.5.1</title>
+<style>
+:root{color-scheme:dark;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,sans-serif;background:#0b101b;color:#f1f5ff}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 90% 0%,#1b3155 0,transparent 39%),#0b101b;min-height:100vh}.wrap{max-width:1160px;margin:auto;padding:clamp(18px,3.6vw,44px)}header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}.eyebrow{font-size:11px;color:#83a2d5;text-transform:uppercase;letter-spacing:.2em;font-weight:700}h1{font-size:clamp(28px,4vw,42px);letter-spacing:-1.2px;margin:7px 0}p{color:#91a4c5;margin:5px 0;font-size:13px}.pill{background:#1a273a;border:1px solid #33445d;border-radius:40px;display:flex;gap:9px;align-items:center;padding:10px 13px;font-size:12px;font-weight:650}.dot{width:9px;height:9px;border-radius:50%;background:#8698b5}.dot.on{background:#4de2a5;box-shadow:0 0 12px #4de2a5}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:24px}.card{background:linear-gradient(140deg,#19253b,#121d2e);border:1px solid #2e405a;border-radius:19px;padding:19px;min-width:0}.metric-label{color:#91a9ca;font-size:12px;font-weight:600}.metric-value{font-size:clamp(23px,2.8vw,34px);font-weight:750;letter-spacing:-1px;margin-top:10px;overflow-wrap:anywhere}.metric-note{margin-top:8px;color:#8f9fb8;font-size:12px}.span2{grid-column:span 2}.span4{grid-column:span 4}.section-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:32px 0 14px}h2{font-size:18px;letter-spacing:-.3px;margin:0}.tag{border:1px solid #38516f;color:#9fb8d7;border-radius:30px;padding:6px 10px;font-size:11px}.swatch{height:138px;background:#19253c;border:1px solid #39516e;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:13px;color:#aabbd5;transition:background .35s ease}.swatch.live{box-shadow:0 8px 32px rgba(80,110,170,.12)}.flex-between{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.minor{font-size:12px;color:#9aafce}.range{display:flex;gap:5px;background:#101b2a;border:1px solid #30435e;padding:4px;border-radius:12px}.range button{border:0;background:transparent;color:#9aafca;border-radius:8px;padding:8px 12px;cursor:pointer;font:inherit;font-size:12px}.range button.selected{background:#314a6a;color:#fff}.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.chart-wide{grid-column:span 2}.chartbox{height:188px;position:relative;margin-top:12px}.chartbox canvas{width:100%;height:100%;display:block}.legend{font-size:11px;color:#89a4c8;margin-top:9px}.rows .r{display:flex;justify-content:space-between;gap:15px;align-items:center;padding:12px 0;border-bottom:1px solid #2b3b52;font-size:13px}.rows .r:last-child{border:0}.r span{color:#9caec9}.r strong{text-align:right}.status-good{color:#62dfb3}.status-warn{color:#ffd08c}.footer{margin:25px 0 4px;font-size:12px;color:#7e92b3;line-height:1.7}.warning{color:#ffcf8f;margin-top:10px;display:none}.status-chip{font-size:11px;color:#9aaecb;border:1px solid #33455c;padding:5px 9px;border-radius:20px} .chart-caption{font-size:11px;color:#8298b8;margin-top:9px}@media(max-width:750px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.span4,.span2{grid-column:span 2}.charts{grid-template-columns:1fr}.chart-wide{grid-column:span 1}.card{padding:16px}.chartbox{height:165px}}@media(max-width:390px){.metric-value{font-size:22px}.wrap{padding:15px}.range button{padding:7px 9px}}
+button.maintenance{padding:11px 15px;border:1px solid #567aa2;border-radius:10px;background:#253e5e;color:#f1f5ff;font:inherit;font-size:13px;cursor:pointer}button.maintenance:hover{background:#345579}button.maintenance:disabled{opacity:.45;cursor:wait}
+</style>
+</head><body><main class="wrap">
+<header><div><div class="eyebrow">Raspberry Pi · Local monitoring</div><h1>Ambilight Control <span style="font-size:13px;color:#8c9fbd;letter-spacing:0">v0.5.1</span></h1><p>Моніторинг роботи підсвітки без втручання в Engine</p></div><div class="pill"><span id="dot" class="dot"></span><span id="service">Завантаження…</span></div></header>
+<section class="grid">
+<article class="card"><div class="metric-label">Hue Sync Box</div><div class="metric-value" id="mode">—</div><div class="metric-note" id="sync">Очікування</div></article>
+<article class="card"><div class="metric-label">Активний профіль</div><div class="metric-value" id="profile">—</div><div class="metric-note">Автоматично з Hue</div></article>
+<article class="card"><div class="metric-label">Обробка відео</div><div class="metric-value" id="fps">—</div><div class="metric-note">FPS · ціль 30</div></article>
+<article class="card"><div class="metric-label">Температура CPU</div><div class="metric-value" id="temp">—</div><div class="metric-note">Raspberry Pi 4</div></article>
+<article class="card span2"><div class="flex-between" style="margin-bottom:14px"><h2>Live Color Preview</h2><span class="tag">~2 оновлення/с</span></div><div id="swatch" class="swatch">Очікування RGB</div><div class="flex-between" style="margin-top:12px"><span id="rgb" class="minor">RGB недоступний</span><span id="rgbstate" class="status-chip">No data</span></div><div class="chart-caption">Показує останній колір, записаний Engine. Не керує Yeelight.</div></article>
+<article class="card span2"><h2 style="margin-bottom:15px">Стан системи</h2><div class="rows"><div class="r"><span>Ambilight Engine</span><strong id="engine">—</strong></div><div class="r"><span>Hue Sync</span><strong id="hue">—</strong></div><div class="r"><span>Камера</span><strong id="camera">—</strong></div><div class="r"><span>Uptime Engine</span><strong id="uptime">—</strong></div><div class="r"><span>Команди Yeelight</span><strong id="commands">—</strong></div></div></article>
+</section>
+<div class="section-heading"><h2>Performance history</h2><div class="range" role="group" aria-label="Період графіків"><button class="selected" data-minutes="5">5 хв</button><button data-minutes="60">1 год</button><button data-minutes="1440">24 год</button></div></div>
+<section class="charts">
+<article class="card"><div class="flex-between"><h2>FPS</h2><span class="tag" id="fpslatest">—</span></div><div class="chartbox"><canvas id="chartfps" aria-label="Графік FPS" role="img"></canvas></div><div class="legend">Оброблені кадри / с · Standby = 0</div></article>
+<article class="card"><div class="flex-between"><h2>Температура CPU</h2><span class="tag" id="templatest">—</span></div><div class="chartbox"><canvas id="charttemp" aria-label="Графік температури" role="img"></canvas></div><div class="legend">Температура Raspberry Pi, °C</div></article>
+<article class="card chart-wide"><div class="flex-between"><h2>Завантаження CPU</h2><span class="tag" id="cpulatest">—</span></div><div class="chartbox"><canvas id="chartcpu" aria-label="Графік використання CPU" role="img"></canvas></div><div class="legend">Використання всіх ядер CPU у %; вимірюється Dashboard через /proc/stat</div></article>
+</section>
+<div class="section-heading"><h2>Діагностика</h2><span class="tag">Моніторинг + обслуговування</span></div>
+<section class="grid" style="margin-top:0"><article class="card span2"><div class="rows"><div class="r"><span>Отримані кадри</span><strong id="received">—</strong></div><div class="r"><span>Пропущені кадри</span><strong id="skipped">—</strong></div><div class="r"><span>Вік кадру</span><strong id="age">—</strong></div><div class="r"><span>Свіжа телеметрія</span><strong id="fresh">—</strong></div></div></article><article class="card span2"><div class="rows"><div class="r"><span>PID Engine</span><strong id="pid">—</strong></div><div class="r"><span>Load average (1 хв)</span><strong id="load">—</strong></div><div class="r"><span>Використання RAM</span><strong id="mem">—</strong></div><div class="r"><span>Dashboard API</span><strong id="api">—</strong></div></div></article></section>
+<div class="section-heading"><h2>Обслуговування</h2><span class="tag">Один вхід · підтвердження дій</span></div>
+<section class="card"><p>Перезапуск лише за потреби. Engine керує підсвіткою; MediaMTX — потоком камери. Після перезапуску синхронізація може короткочасно зупинитися.</p>
+<div id="login-panel" style="margin-top:16px;display:none">
+<label for="login-token" class="minor" style="display:block;margin-bottom:8px">Введи код обслуговування один раз на цьому пристрої (сесія діє 30 днів)</label>
+<div class="flex-between" style="justify-content:flex-start"><input id="login-token" type="password" autocomplete="off" spellcheck="false" placeholder="Код із Raspberry Pi" style="padding:11px;border:1px solid #567aa2;background:#101b2a;color:white;border-radius:10px;width:min(100%,370px)"/><button class="maintenance" id="login-button">Увійти</button></div>
+</div>
+<div class="flex-between" id="session-panel" style="margin-top:16px;display:none;justify-content:space-between"><span class="minor">Авторизовано для обслуговування</span><button class="maintenance" id="logout-button">Вийти</button></div>
+<div class="flex-between" id="restart-controls" style="margin-top:16px;justify-content:flex-start;display:none"><button class="maintenance" data-restart="engine">Перезапустити Ambilight Engine</button><button class="maintenance" data-restart="camera">Перезапустити MediaMTX</button></div>
+<div id="restart-result" class="minor" role="status" aria-live="polite" style="margin-top:12px">Перевіряємо сесію…</div></section>
+<div class="footer">Показники FPS та Yeelight надходять із журналу Engine; RGB — з RAM-файлу. Графіки збираються раз на 10 с і живуть тільки в RAM Dashboard: після перезапуску історія починається з нуля. Основний `tv-yeelight-sync.py` не змінюється.<div style="margin-top:5px" id="updated">—</div><div class="warning" id="warn">Свіжа телеметрія недоступна. Перевір Dashboard та доступ до journald.</div></div>
+</main><script>
+'use strict';
+const $=id=>document.getElementById(id);
+const num=(v,n=1)=>v==null||!Number.isFinite(Number(v))?'—':Number(v).toFixed(n);
+const fmt=(v,s='')=>v==null?'—':`${v}${s}`;
+const fetchJSON=async url=>{const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()};
+let lastStatus=null, minutes=5, history=[], inFlight=false;
+function duration(s){if(s==null)return '—';let h=Math.floor(s/3600),m=Math.floor(s%3600/60);let d=Math.floor(h/24);h%=24;return (d?d+'д ':'')+(h?h+'год ':'')+m+'хв'}
+function setColor(d){let box=$('swatch');const rgb=d?.available?d.rgb:null;if(Array.isArray(rgb)&&rgb.length===3){const c=`rgb(${rgb.join(',')})`;box.style.background=c;box.textContent='';box.classList.add('live');$('rgb').textContent=`RGB ${rgb.join(' · ')} · #${rgb.map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase()}`;$('rgbstate').textContent='Live RGB'}else{box.style.background='#19253c';box.classList.remove('live');box.textContent=d?.state==='standby'?'Камера спить':'Очікування RGB';$('rgb').textContent='RGB недоступний';$('rgbstate').textContent=d?.state==='standby'?'Standby':'No data'}}
+async function refreshStatus(){try{let d=await fetchJSON('/api/status');lastStatus=d;$('service').textContent=d.service.active?'Engine запущено':'Engine неактивний';$('dot').className='dot'+(d.service.active?' on':'');$('mode').textContent=({video:'Video',game:'Game',music:'Music',powersave:'Power save',passthrough:'Passthrough'})[d.hue.mode]||'—';$('sync').textContent=({active:'Синхронізація активна',standby:'Очікування',unknown:'Стан невідомий'})[d.hue.sync]||'—';$('profile').textContent=d.hue.profile||'—';$('fps').textContent=num(d.camera.fps_processed);$('temp').textContent=fmt(d.system.temperature_c,' °C');$('engine').textContent=d.service.active?'Running':'Stopped';$('hue').textContent=d.hue.sync==='active'?'Active':d.hue.sync==='standby'?'Standby':'Unknown';$('camera').textContent=d.hue.sync==='standby'?'Sleeping':d.hue.sync==='active'?(d.camera.fps_processed>0?'Processing':'Starting / no FPS'):'Unknown';$('uptime').textContent=duration(d.service.uptime_seconds);$('commands').textContent=d.yeelight.commands_per_sec==null?'—':num(d.yeelight.commands_per_sec)+' / с';$('received').textContent=fmt(num(d.camera.fps_received),' FPS');$('skipped').textContent=fmt(num(d.camera.fps_skipped,2),' FPS');$('age').textContent=fmt(num(d.camera.frame_age_ms,2),' мс');$('fresh').textContent=d.telemetry_available?'Так':'Немає свіжих даних';$('pid').textContent=fmt(d.service.pid);$('load').textContent=num(d.system.load_1m,2);$('mem').textContent=fmt(d.system.memory_used_percent,'%');$('api').textContent='Online';$('warn').style.display=(d.telemetry_available||!d.service.active)?'none':'block';$('updated').textContent='Оновлено: '+new Date(d.server_time).toLocaleTimeString('uk-UA');}catch(e){$('service').textContent='Dashboard недоступний';$('dot').className='dot';$('api').textContent='Offline';$('warn').style.display='block';$('updated').textContent='Помилка: '+e.message}}
+async function refreshColor(){if(document.hidden)return;try{setColor(await fetchJSON('/api/color'))}catch(e){setColor(null)}}
+async function refreshHistory(){if(inFlight||document.hidden)return;inFlight=true;try{const d=await fetchJSON('/api/history?minutes='+minutes);history=d.points||[];drawAll()}catch(e){history=[];drawAll()}finally{inFlight=false}}
+function drawAll(){renderChart('chartfps','fps','#65a4ff',0,35);renderChart('charttemp','temp','#fbba79',null,null);renderChart('chartcpu','cpu','#a794ff',0,100);const p=history.at(-1);$('fpslatest').textContent=p&&p.fps!=null?num(p.fps)+' FPS':'—';$('templatest').textContent=p&&p.temp!=null?num(p.temp)+' °C':'—';$('cpulatest').textContent=p&&p.cpu!=null?num(p.cpu)+'%':'—'}
+function renderChart(id,key,color,minVal,maxVal){const canvas=$(id),rect=canvas.getBoundingClientRect(),dpi=Math.min(window.devicePixelRatio||1,2);if(rect.width<1)return;canvas.width=Math.floor(rect.width*dpi);canvas.height=Math.floor(rect.height*dpi);const ctx=canvas.getContext('2d');ctx.scale(dpi,dpi);const w=rect.width,h=rect.height;const left=39,right=w-9,top=13,bottom=h-27;let vals=history.map(p=>p[key]).filter(v=>v!=null&&Number.isFinite(v));const lo=minVal!=null?minVal:(vals.length?Math.floor(Math.min(...vals)/5)*5:0);let hi=maxVal!=null?maxVal:(vals.length?Math.ceil(Math.max(...vals)/5)*5:100);if(hi<=lo)hi=lo+10;ctx.font='11px -apple-system, sans-serif';ctx.textAlign='right';ctx.strokeStyle='#293b55';ctx.fillStyle='#91a3bf';ctx.lineWidth=1;for(let j=0;j<4;j++){const y=top+(bottom-top)*j/3;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(right,y);ctx.stroke();ctx.fillText(String(Math.round(hi-(hi-lo)*j/3)),left-7,y+4)}let now=Math.floor(Date.now()/1000),start=now-minutes*60;ctx.textAlign='left';ctx.fillStyle='#8399b8';ctx.fillText(minutes===5?'−5 хв':minutes===60?'−1 год':'−24 год',left,bottom+18);ctx.textAlign='right';ctx.fillText('зараз',right,bottom+18);if(!history.length){ctx.textAlign='center';ctx.fillStyle='#8ea2bf';ctx.fillText('Збираємо дані…',(left+right)/2,(top+bottom)/2);return}const x=t=>left+(right-left)*Math.max(0,Math.min(1,(t-start)/(minutes*60)));const y=v=>bottom-(bottom-top)*Math.max(0,Math.min(1,(v-lo)/(hi-lo)));ctx.lineWidth=2;ctx.strokeStyle=color;ctx.lineJoin='round';ctx.lineCap='round';let connected=false,count=0;ctx.beginPath();for(const p of history){const v=p[key];if(v==null||!Number.isFinite(v)){if(connected){ctx.stroke();ctx.beginPath()}connected=false;continue}let px=x(p.t),py=y(v);if(!connected){ctx.moveTo(px,py);connected=true}else ctx.lineTo(px,py);count++}if(connected)ctx.stroke();if(count===1){const p=history.find(p=>p[key]!=null);ctx.beginPath();ctx.arc(x(p.t),y(p[key]),3,0,2*Math.PI);ctx.fillStyle=color;ctx.fill()}}
+for(const b of document.querySelectorAll('[data-minutes]'))b.addEventListener('click',()=>{minutes=Number(b.dataset.minutes);document.querySelectorAll('[data-minutes]').forEach(x=>x.classList.toggle('selected',x===b));refreshHistory()});
+const actionHeaders={'Content-Type':'application/json','X-Ambilight-Action':'1'};
+async function maintenancePOST(url,payload){
+ const response=await fetch(url,{method:'POST',credentials:'same-origin',cache:'no-store',headers:actionHeaders,body:JSON.stringify(payload)});
+ const data=await response.json();return {response,data};
+}
+function showSession(authorized,configured=true){
+ $('login-panel').style.display=authorized||!configured?'none':'block';
+ $('session-panel').style.display=authorized?'flex':'none';
+ $('restart-controls').style.display=authorized?'flex':'none';
+ if(!configured)$('restart-result').textContent='Maintenance не налаштований на сервері.';
+ else if(!authorized)$('restart-result').textContent='Потрібно один раз ввести код обслуговування.';
+ else $('restart-result').textContent='Можна перезапускати сервіси з підтвердженням.';
+}
+async function checkSession(){
+ try{const data=await fetchJSON('/api/maintenance/session');showSession(data.authenticated,data.configured)}
+ catch(err){showSession(false,false);$('restart-result').textContent='Помилка перевірки сесії: '+err.message}
+}
+async function loginMaintenance(){
+ const input=$('login-token'),token=input.value.trim();if(!token)return;
+ const btn=$('login-button');btn.disabled=true;
+ try{const {response,data}=await maintenancePOST('/api/maintenance/login',{token});
+  input.value='';if(!response.ok)throw new Error(data.error||'HTTP '+response.status);
+  showSession(true);
+ }catch(err){$('restart-result').textContent='Помилка входу: '+err.message}
+ finally{input.value='';btn.disabled=false}
+}
+async function logoutMaintenance(){
+ try{await maintenancePOST('/api/maintenance/logout',{});}catch(_){}
+ showSession(false);
+}
+async function restartService(target){
+ const title=target==='engine'?'Ambilight Engine':'MediaMTX (камера)';
+ if(!window.confirm(`Перезапустити ${title}? Синхронізація може тимчасово перерватися.`))return;
+ const buttons=document.querySelectorAll('[data-restart]');buttons.forEach(b=>b.disabled=true);
+ const result=$('restart-result');result.textContent='Надсилаємо команду…';
+ try{const {response,data}=await maintenancePOST('/api/maintenance/restart',{service:target});
+  if(response.status===403){showSession(false);result.textContent='Сесія недійсна, увійди ще раз.';return;}
+  result.textContent=data.ok?`${title}: команда перезапуску виконана.`:`Не вдалося: ${data.error||data.message||'HTTP '+response.status}`;
+  refreshStatus();
+ }catch(err){result.textContent='Помилка запиту: '+err.message}
+ finally{buttons.forEach(b=>b.disabled=false)}
+}
+$('login-button').addEventListener('click',loginMaintenance);
+$('login-token').addEventListener('keydown',event=>{if(event.key==='Enter')loginMaintenance()});
+$('logout-button').addEventListener('click',logoutMaintenance);
+for(const b of document.querySelectorAll('[data-restart]'))b.addEventListener('click',()=>restartService(b.dataset.restart));
+checkSession();
+window.addEventListener('resize',drawAll);document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshStatus();refreshColor();refreshHistory()}});
+refreshStatus();refreshColor();refreshHistory();setInterval(()=>{if(!document.hidden)refreshStatus()},5000);setInterval(refreshColor,500);setInterval(refreshHistory,10000);
+</script></body></html>

@@ -1,0 +1,13 @@
+[Unit]
+Description=MediaMTX
+After=network.target
+
+[Service]
+User=pi
+WorkingDirectory=/home/pi/mediamtx
+ExecStart=/home/pi/mediamtx/mediamtx /home/pi/mediamtx/mediamtx.yml
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

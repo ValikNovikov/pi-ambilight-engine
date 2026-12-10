@@ -1,0 +1,23 @@
+[Unit]
+Description=Ambilight read-only local dashboard
+After=network.target
+
+[Service]
+Type=simple
+User=pi
+Group=pi
+SupplementaryGroups=systemd-journal
+WorkingDirectory=/home/pi/ambilight-dashboard
+ExecStart=/usr/bin/python3 -u /home/pi/ambilight-dashboard/server.py
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+
+[Install]
+WantedBy=multi-user.target
