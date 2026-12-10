@@ -1,4 +1,8 @@
 <div align="center">
+  <img src="docs/images/banner.png" alt="Pi Ambilight Engine" width="100%">
+</div>
+
+<div align="center">
 
 # Pi Ambilight Engine
 
