@@ -1,0 +1,23 @@
+# Pi Ambilight Engine
+# MediaMTX v1.21.3
+# Raspberry Pi 4 camera baseline
+
+logLevel: info
+
+rtsp: true
+rtspAddress: 127.0.0.1:8554
+rtspTransports: [tcp]
+
+rtmp: false
+hls: false
+webrtc: false
+srt: false
+
+paths:
+  cam:
+    source: rpiCamera
+    rpiCameraCamID: 0
+    rpiCameraWidth: 1280
+    rpiCameraHeight: 720
+    rpiCameraFPS: 30
+    rpiCameraCodec: hardwareH264
