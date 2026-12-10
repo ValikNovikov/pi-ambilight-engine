@@ -153,6 +153,18 @@ flowchart TD
 
 ## Web Dashboard
 
+<!-- DASHBOARD-SCREENSHOTS-START -->
+
+![Dashboard screenshot 1](docs/images/dashboard-01.png)
+
+![Dashboard screenshot 2](docs/images/dashboard-02.png)
+
+![Dashboard screenshot 3](docs/images/dashboard-03.png)
+
+![Dashboard screenshot 4](docs/images/dashboard-04.png)
+
+<!-- DASHBOARD-SCREENSHOTS-END -->
+
 A lightweight local monitoring application with
 a Python backend and browser-based frontend.
 
