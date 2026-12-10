@@ -13,7 +13,7 @@
 ![OpenCV](https://img.shields.io/badge/OpenCV-Computer_Vision-5C3EE8?logo=opencv&logoColor=white)
 ![FFmpeg](https://img.shields.io/badge/FFmpeg-Hardware_Acceleration-007808?logo=ffmpeg&logoColor=white)
 ![Performance](https://img.shields.io/badge/Performance-30_FPS-2EA043)
-![Version](https://img.shields.io/badge/Version-1.2.0-blue)
+![Version](https://img.shields.io/badge/Version-1.3.0-blue)
 ![Platform](https://img.shields.io/badge/Platform-Linux-FCC624?logo=linux&logoColor=black)
 
 **Hardware accelerated. Adaptive. Local-first.**
@@ -279,7 +279,7 @@ TLS connection. Use it only within a trusted network.
 
 ## Project Status
 
-Version 1.2.0 documents the completed personal hardware
+Version 1.3.0 documents the completed personal hardware
 installation and adds installation and recovery utilities.
 
 The lighting engine and dashboard have been tested on
@@ -335,3 +335,7 @@ ambient lighting, performance and reliability.
 Not affiliated with Philips Hue, Signify or Yeelight.
 
 </div>
+
+## Color Calibration
+
+See [Color Calibration Guide](docs/COLOR-CALIBRATION.md).

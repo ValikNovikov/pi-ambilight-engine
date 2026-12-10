@@ -217,6 +217,10 @@ LOG_COLOR_CHANGES = False
 LOG_BRIGHTNESS_CHANGES = False
 
 
+# Optional hardware-specific color corrections
+CAMERA_COLOR_CALIBRATION = False
+YEELIGHT_BLUE_PROTECTION = False
+
 # Persistent Dashboard settings. Only explicitly allowlisted constants are loaded.
 # The engine and dashboard run under the same application user.
 import sys
@@ -1069,6 +1073,23 @@ class YeelightClient:
             for value in rgb
         ]
 
+        # YEELIGHT BLUE PROTECTION
+        if YEELIGHT_BLUE_PROTECTION:
+            import colorsys
+
+            h, s, v = colorsys.rgb_to_hsv(
+                r / 255.0,
+                g / 255.0,
+                b / 255.0
+            )
+
+            hue = h * 360.0
+
+            if 192.0 <= hue <= 235.0 and s >= 0.15:
+                r = 0
+                g = 0
+                b = int(round(v * 255))
+
         packed_rgb = (r << 16) | (g << 8) | b
 
         return self._send_music_command(
@@ -1152,6 +1173,49 @@ def send_kuma_heartbeat(status, message):
 # FRAME COLOR PROCESSING
 # =========================
 
+# IMX219 NoIR reference calibration profile
+_CALIBRATION_TARGET = np.array(
+    [0, 0, 32, 64, 96, 128, 176, 224, 255, 255],
+    dtype=np.float32
+)
+
+_CALIBRATION_R = np.array(
+    [0, 21.04, 27.02, 49.66, 85.73,
+     129.29, 187.57, 224.56, 240.91, 255],
+    dtype=np.float32
+)
+
+_CALIBRATION_G = np.array(
+    [0, 7.79, 15.28, 42.08, 78.57,
+     120.64, 184.31, 222.98, 240.16, 255],
+    dtype=np.float32
+)
+
+_CALIBRATION_B = np.array(
+    [0, 8.29, 15.30, 42.27, 79.74,
+     123.21, 185.28, 224.06, 240.81, 255],
+    dtype=np.float32
+)
+
+CAMERA_COLOR_LUT = np.stack([
+    np.interp(
+        np.arange(256),
+        channel,
+        _CALIBRATION_TARGET
+    )
+    for channel in (
+        _CALIBRATION_B,
+        _CALIBRATION_G,
+        _CALIBRATION_R
+    )
+], axis=1)
+
+CAMERA_COLOR_LUT = np.clip(
+    np.rint(CAMERA_COLOR_LUT), 0, 255
+).astype(np.uint8).reshape(256, 1, 3)
+
+
+
 def get_frame_color(frame, profile=None):
     """Return display RGB (float64) and the ORIGINAL average HSV V brightness."""
     if frame.size == 0:
@@ -1164,6 +1228,15 @@ def get_frame_color(frame, profile=None):
     # Keep legacy brightness, darkness detection, and adaptive power behavior.
     hsv_full = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
     brightness = float(cv2.mean(hsv_full)[2])
+
+    if CAMERA_COLOR_CALIBRATION:
+        calibrated_frame = cv2.LUT(
+            frame, CAMERA_COLOR_LUT
+        )
+        hsv_full = cv2.cvtColor(
+            calibrated_frame, cv2.COLOR_BGR2HSV
+        )
+
 
     if algorithm == "LEGACY":
         hsv = hsv_full

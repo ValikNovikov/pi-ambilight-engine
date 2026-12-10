@@ -505,5 +505,5 @@ class Handler(BaseHTTPRequestHandler):
 if __name__ == '__main__':
     threading.Thread(target=history_sampler, name='dashboard-history', daemon=True).start()
     server = ThreadingHTTPServer((HOST, PORT), Handler)
-    print(f'Ambilight dashboard v1.2.0 session at http://{HOST}:{PORT}', flush=True)
+    print(f'Ambilight dashboard v1.3.0 session at http://{HOST}:{PORT}', flush=True)
     server.serve_forever()

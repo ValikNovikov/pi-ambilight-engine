@@ -196,6 +196,14 @@ SCHEMA = {'COLOR_ALGORITHM': {'group': 'Color',
                  'min': 1,
                  'max': 30,
                  'step': 1},
+ 'CAMERA_COLOR_CALIBRATION': {
+     'group': 'Camera',
+     'label': 'Camera Color Calibration (IMX219 NoIR)',
+     'kind': 'bool'},
+ 'YEELIGHT_BLUE_PROTECTION': {
+     'group': 'Camera',
+     'label': 'Yeelight Blue Protection',
+     'kind': 'bool'},
  'CROP_X': {'group': 'Camera', 'label': 'Crop X', 'kind': 'number', 'min': 0, 'max': 1279, 'step': 1},
  'CROP_Y': {'group': 'Camera', 'label': 'Crop Y', 'kind': 'number', 'min': 0, 'max': 719, 'step': 1},
  'CROP_WIDTH': {'group': 'Camera', 'label': 'Crop width', 'kind': 'number', 'min': 2, 'max': 1280, 'step': 1},
@@ -385,6 +393,8 @@ DEFAULTS = {'COLOR_ALGORITHM': 'CINEMATIC',
  'SCENE_CHANGE_TRANSITION_MS': 30,
  'AUTO_HUE_PROFILES': True,
  'PROCESS_FPS': 30,
+ 'CAMERA_COLOR_CALIBRATION': False,
+ 'YEELIGHT_BLUE_PROTECTION': False,
  'CROP_X': 20,
  'CROP_Y': 60,
  'CROP_WIDTH': 408,
@@ -392,20 +402,20 @@ DEFAULTS = {'COLOR_ALGORITHM': 'CINEMATIC',
  'video.algorithm': 'CINEMATIC',
  'video.dominance': 0.55,
  'video.saturation': 1.1,
- 'video.ema': 0.4,
+ 'video.ema': 0.25,
  'video.max_brightness': 100,
- 'video.transition_ms': 150,
- 'video.fast_alpha': 0.7,
- 'video.scene_alpha': 0.8,
- 'video.scene_transition_ms': 80,
+ 'video.transition_ms': 220,
+ 'video.fast_alpha': 0.45,
+ 'video.scene_alpha': 0.55,
+ 'video.scene_transition_ms': 150,
  'game.algorithm': 'CINEMATIC',
  'game.dominance': 0.75,
  'game.saturation': 1.25,
- 'game.ema': 0.95,
+ 'game.ema': 0.98,
  'game.max_brightness': 100,
  'game.transition_ms': 30,
- 'game.fast_alpha': 0.98,
- 'game.scene_alpha': 0.98,
+ 'game.fast_alpha': 1.0,
+ 'game.scene_alpha': 1.0,
  'game.scene_transition_ms': 30,
  'music.algorithm': 'CINEMATIC',
  'music.dominance': 0.65,
@@ -453,6 +463,23 @@ def validate(values):
     return result
 
 
+def migrate_color_settings(values):
+    if not isinstance(values, dict):
+        return values
+
+    added = {
+        'CAMERA_COLOR_CALIBRATION',
+        'YEELIGHT_BLUE_PROTECTION'
+    }
+
+    if set(values) == set(SCHEMA) - added:
+        values = values.copy()
+        for key in added:
+            values[key] = DEFAULTS[key]
+
+    return values
+
+
 def load(path=None):
     path = PATH if path is None else Path(path)
     try:
@@ -466,9 +493,9 @@ def load(path=None):
         data = json.loads(f.read(32769))
     if not isinstance(data, dict) or set(data) != {'revision','current','previous'} or type(data['revision']) is not int or data['revision'] < 1:
         raise ValueError('Invalid settings document')
-    data['current'] = validate(data['current'])
+    data['current'] = validate(migrate_color_settings(data['current']))
     if data['previous'] is not None:
-        data['previous'] = validate(data['previous'])
+        data['previous'] = validate(migrate_color_settings(data['previous']))
     return data
 
 

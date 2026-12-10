@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.3.0
+
+### Added
+
+- Optional IMX219 NoIR RGB LUT color correction.
+- Optional Yeelight Blue Protection.
+- Interactive 48-color camera measurement tool.
+- Dashboard controls for hardware-specific color correction.
+- Backward-compatible migration of v1.2.0 settings.
+- Color correction and configuration integration tests.
+
+### Improved
+
+- Smoother Cinema color transitions.
+- Faster Gaming color response.
+- Preservation of original screen brightness measurements.
+- Private calibration reports and explicit network binding.
+
+### Compatibility
+
+- Existing user settings are preserved.
+- Hardware-specific corrections are disabled by default.
+- Music profile defaults remain unchanged.
+
+
 ## 1.2.0
 
 Dashboard Control release.

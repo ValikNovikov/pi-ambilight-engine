@@ -48,12 +48,14 @@ class SettingsTests(unittest.TestCase):
         with self.assertRaises(ValueError): settings.load(self.path)
 
     def test_engine_config_without_main(self):
-        changed={**settings.DEFAULTS,'CROP_WIDTH':400,'video.ema':0.5,'PROCESS_FPS':20}
+        changed={**settings.DEFAULTS,'CROP_WIDTH':400,'video.ema':0.5,'PROCESS_FPS':20,'CAMERA_COLOR_CALIBRATION':True,'YEELIGHT_BLUE_PROTECTION':True}
         settings.save('save',0,changed,self.path)
         with patch.object(settings,'PATH',self.path),patch.dict(os.environ,{'SYNC_TOKEN':'test-fixture'}):
             engine=runpy.run_path(str(ROOT/'tv-yeelight-sync.py'),run_name='settings_test')
         self.assertEqual(engine['CROP'],(slice(60,155),slice(20,420)))
         self.assertEqual(engine['FRAME_INTERVAL'],1/20)
+        self.assertTrue(engine['CAMERA_COLOR_CALIBRATION'])
+        self.assertTrue(engine['YEELIGHT_BLUE_PROTECTION'])
         self.assertEqual(engine['HUE_COLOR_PROFILES']['video']['ema'],0.5)
 
     def test_http_auth_and_save(self):

@@ -1,4 +1,4 @@
-# Dashboard Control v1.2.0 — candidate
+# Dashboard Control v1.3.0
 
 The existing monitoring UI, color algorithms, hardware decoder, Hue worker and Yeelight transport are retained. Settings are accessible after the existing maintenance login. The UI provides grouped controls for color, brightness, Dark & Scene, camera crop/processing FPS, and Cinema/Gaming/Music profiles. Settings are saved separately from Python code. Save does not restart or change the running engine; Apply requests the existing authorized engine restart. Reset and Rollback update the saved configuration only; apply them separately. The previous saved revision is retained, not a history of every revision. Revision numbers detect stale concurrent edits.
 
